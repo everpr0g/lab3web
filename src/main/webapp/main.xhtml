@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html"
+      xmlns:f="http://xmlns.jcp.org/jsf/core"
+      xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
+      xmlns:p="http://primefaces.org/ui">
+
+<h:head>
+    <title>Проверка попадания точки (JSF)</title>
+    <h:outputStylesheet name="style.css"/>
+</h:head>
+
+<h:body>
+    <div class="title">
+        <h1>Лебедев Алексей Алексеевич</h1>
+        <h3>Группа P3223</h3>
+        <h4>Вариант: 3789</h4>
+    </div>
+
+    <div class="all">
+        <div class="graph">
+            <h:panelGroup id="plotWrapper">
+                <svg id="plot" width="300" height="300" xmlns="http://www.w3.org/2000/svg">
+                    <!--оси-->
+                    <line x1="0"   y1="150" x2="300" y2="150"></line>
+                    <line x1="150" y1="0"   x2="150" y2="300"></line>
+
+                    <polygon points="150,0 145,15 155,15"></polygon>
+                    <polygon points="300,150 285,145 285,155"></polygon>
+
+                    <!--риски-->
+                    <line x1="40"  y1="154" x2="40"  y2="146"></line>
+                    <line x1="95"  y1="154" x2="95"  y2="146"></line>
+                    <line x1="205" y1="154" x2="205" y2="146"></line>
+                    <line x1="260" y1="154" x2="260" y2="146"></line>
+
+                    <line x1="154" y1="40"  x2="146" y2="40"></line>
+                    <line x1="154" y1="95"  x2="146" y2="95"></line>
+                    <line x1="154" y1="205" x2="146" y2="205"></line>
+                    <line x1="154" y1="260" x2="146" y2="260"></line>
+
+                    <text x="156" y="11">y</text>
+                    <text x="289" y="145">x</text>
+                    <text x="40"  y="146">-#{hitBean.r != null ? hitBean.r : 'R'}</text>
+                    <text x="95"  y="146">-#{hitBean.r != null ? hitBean.r/2 : 'R/2'}</text>
+                    <text x="205" y="146">#{hitBean.r != null ? hitBean.r/2 : 'R/2'}</text>
+                    <text x="260" y="146">#{hitBean.r != null ? hitBean.r : 'R'}</text>
+
+                    <text x="157" y="47">#{hitBean.r != null ? hitBean.r : 'R'}</text>
+                    <text x="157" y="102">#{hitBean.r != null ? hitBean.r/2 : 'R/2'}</text>
+                    <text x="157" y="212">-#{hitBean.r != null ? hitBean.r/2 : 'R/2'}</text>
+                    <text x="157" y="267">-#{hitBean.r != null ? hitBean.r : 'R'}</text>
+
+
+                    <path class="geom" d="M 40,150 A 110,110 0 0 1 150,40 L 150,150 Z"></path>
+                    <rect class="geom" x="150" y="150" width="55" height="110"></rect>
+                    <polygon class="geom" points="40,150 150,150 150,205"></polygon>
+
+                    <g id="points">
+                        <ui:repeat value="#{hitBean.results}" var="res">
+                            <circle r="4"
+                                    cx="#{hitBean.svgCx(res)}"
+                                    cy="#{hitBean.svgCy(res)}"
+                                    class="#{hitBean.pointClass(res)}"
+                            />
+                        </ui:repeat>
+                    </g>
+                </svg>
+            </h:panelGroup>
+        </div>
+
+        <!--форма + таблица-->
+        <div id="message">
+            <h:form id="form" prependId="false">
+                <h:messages style="color:red; margin-bottom:10px;"/>
+
+                <h:panelGrid columns="1" style="width:100%;">
+
+                    <h:outputLabel for="x" value="Координата X [-4..4]" />
+                    <h:panelGrid columns="2">
+                        <h:outputLabel for="x" value="X:"/>
+                        <h:selectOneMenu id="x" value="#{hitBean.x}" required="true" requiredMessage="Выберите X из предложенных значений" styleClass="x-select">
+                            <f:selectItem itemLabel="Выберите X" itemValue="" noSelectionOption="true"/>
+                            <f:selectItem itemValue="-4" itemLabel="-4"/>
+                            <f:selectItem itemValue="-3" itemLabel="-3"/>
+                            <f:selectItem itemValue="-2" itemLabel="-2"/>
+                            <f:selectItem itemValue="-1" itemLabel="-1"/>
+                            <f:selectItem itemValue="0"  itemLabel="0"/>
+                            <f:selectItem itemValue="1"  itemLabel="1"/>
+                            <f:selectItem itemValue="2"  itemLabel="2"/>
+                            <f:selectItem itemValue="3"  itemLabel="3"/>
+                            <f:selectItem itemValue="4"  itemLabel="4"/>
+                        </h:selectOneMenu>
+                    </h:panelGrid>
+
+
+                    <h:outputLabel for="y" value="Координата Y [-5..3]" />
+                    <h:inputText id="y" value="#{hitBean.y}" validator="#{hitBean.validateY}"
+                                 converterMessage="Y должен быть числом">
+                        <f:passThroughAttribute name="maxlength" value="10"/>
+                    </h:inputText>
+
+                    <h:outputLabel for="r" value="Радиус R [0.1..3], шаг 0.1" />
+                    <p:spinner id="r"
+                               value="#{hitBean.r}"
+                               max="3.0" stepFactor="0.1"
+                               required="true"
+                               requiredMessage="Выберите R"
+                               validator="#{hitBean.validateR}"
+                               widgetVar="spinnerR">
+                        <p:ajax event="valueChange" update="plotWrapper"/>
+                    </p:spinner>
+                </h:panelGrid>
+
+                <div class="btns" style="margin-top:10px;">
+                    <h:commandButton id="checkButton" value="Проверить" action="#{hitBean.check}">
+                        <f:ajax execute="@form" render="@form plotWrapper resultsTable"/>
+                    </h:commandButton>
+
+                    <h:commandButton value="Очистить" styleClass="danger" action="#{hitBean.clear}">
+                        <f:ajax render="@form plotWrapper resultsTable"/>
+                    </h:commandButton>
+                </div>
+
+                <div class="results-card" style="margin-top:20px;">
+                    <h:dataTable id="resultsTable" value="#{hitBean.results}" var="r"
+                                 styleClass="result-table">
+                        <h:column><f:facet name="header">X</f:facet>#{r.xStr}</h:column>
+                        <h:column><f:facet name="header">Y</f:facet>#{r.yStr}</h:column>
+                        <h:column><f:facet name="header">R</f:facet>#{r.rStr}</h:column>
+                        <h:column>
+                            <f:facet name="header">Попадание</f:facet>
+                            <h:outputText value="#{r.hit ? 'Попадание' : 'Промах'}"/>
+                        </h:column>
+                        <h:column><f:facet name="header">Время сервера</f:facet>#{r.serverTimeStr}</h:column>
+                        <h:column><f:facet name="header">Время (ms)</f:facet>#{r.execMs}</h:column>
+                    </h:dataTable>
+                </div>
+
+                <div style="margin-top:10px;">
+                    <h:link value="На стартовую страницу" outcome="goStart"/>
+                </div>
+            </h:form>
+        </div>
+    </div>
+
+    <h:form id="graphForm" prependId="false" style="display:none">
+        <h:inputHidden id="graph_x" value="#{hitBean.graphX}" />
+        <h:inputHidden id="graph_y" value="#{hitBean.graphY}" />
+        <h:commandButton id="graphSubmit" action="#{hitBean.checkFromGraph}">
+            <f:ajax execute="graphForm" render="plotWrapper resultsTable form"/>
+        </h:commandButton>
+    </h:form>
+
+
+    <h:outputScript name="app.js" target="body"/>
+</h:body>
+</html>

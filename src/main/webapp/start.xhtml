@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="http://xmlns.jcp.org/jsf/html">
+<h:head>
+    <title>Стартовая страница</title>
+    <h:outputStylesheet name="style.css"/>
+</h:head>
+<h:body>
+    <div class="title">
+        <h1>Лебедев Алексей Алексеевич</h1>
+        <h3>Группа P3223</h3>
+        <h4>Вариант: 466481</h4>
+    </div>
+
+    <div class="all" style="flex-direction: column; max-width: 600px;">
+        <h2>Добро пожаловать</h2>
+        <div id="clock" style="font-size: 20px; margin: 15px 0;"></div>
+
+        <h:form>
+            <h:commandButton value="Перейти к приложению" action="#{hitBean.goMain}" styleClass="start-button"/>
+        </h:form>
+    </div>
+
+    <script type="text/javascript">
+        function updateClock() {
+            document.getElementById("clock").textContent =
+                new Date().toLocaleString("ru-RU");
+        }
+        updateClock();
+        setInterval(updateClock, 7000);
+    </script>
+</h:body>
+</html>
