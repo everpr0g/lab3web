@@ -21,7 +21,7 @@
         const x = ((px - CENTER) / SCALE) * r;
         const y = ((CENTER - py) / SCALE) * r;
 
-        // только ограничиваем диапазон, не округляем
+        // ток ограничиваем диапазон
         const xClamped = Math.max(-4, Math.min(4, x));
         const yClamped = Math.max(-5, Math.min(3, y));
 
